@@ -6,7 +6,7 @@ const Moonsulk = (() => {
   const num = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
   const key = n => new Date(n * 864e5).toISOString().slice(0, 10); // n is a whole UTC day, so this is safe
   const today = () => { const d = new Date(); return key(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-  const j2000 = n => n + 0.5 - 10957.5; // noon UTC of the day, in days since J2000
+  const j2000 = n => n - 10957; // noon UTC of the day, in days since J2000 (noon, 1 Jan 2000)
 
   const sunLon = d => { const g = (357.528 + 0.9856003 * d) * R; return mod(280.46 + 0.9856474 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g), 360); };
   const moonLon = d => {
@@ -50,6 +50,23 @@ const Moonsulk = (() => {
     return { day, length, spread, gaps, late, level, last: key(last), from: key(next - spread), to: key(next + spread),
       inFrom: next - spread - now, inTo: next + spread - now, onPeriod: day <= periodLen };
   };
-  return { num, key, today, sky, sunSign, cycle, SIGNS };
+  // Any day on the timeline: past days use what was known then, future days repeat the usual length.
+  const day = (starts, k, now, typical = 28, periodLen = 5) => {
+    const n = num(k), t = num(now), all = starts.map(num).sort((a, b) => a - b);
+    if (n <= t) { const c = cycle(starts, k, typical, periodLen), next = all.find(s => s > n); return c && { ...c, when: n === t ? 'today' : 'past', toNext: next ? next - n : null, likely: false }; }
+    const base = cycle(starts, now, typical, periodLen); if (!base) return null;
+    const first = Math.max(num(base.last) + base.length, t + 1), i = Math.round((n - first) / base.length), near = first + Math.max(0, i) * base.length;
+    const made = []; for (let s = first; s <= n; s += base.length) made.push(key(s));
+    const c = made.length ? cycle([made[made.length - 1]], k, base.length, periodLen) : cycle(starts, k, typical, periodLen);
+    return { ...c, late: 0, level: made.length || !c.late ? c.level : 3, length: base.length, when: 'future', toNext: null, likely: Math.abs(n - near) <= base.spread + Math.max(0, i) };
+  };
+  // How many of the recorded cycles had each tag logged in the week before the next period.
+  const before = (starts, logs) => { const s = starts.map(num).sort((a, b) => a - b), out = {};
+    s.slice(1).slice(-6).forEach((n, i, a) => { const seen = new Set();
+      for (let d = n - 7; d < n; d++) { const l = logs[key(d)]; if (l) [...l.mood, ...l.sym].forEach(x => seen.add(x)); }
+      seen.forEach(x => { out[x] = out[x] || a.map(() => false); out[x][i] = true; }); });
+    return Object.entries(out).sort((a, b) => b[1].filter(Boolean).length - a[1].filter(Boolean).length); };
+  const angleAt = n => mod(moonLon(n - 10957) - sunLon(n - 10957), 360); // n may be fractional
+  return { angleAt, day, before, num, key, today, sky, sunSign, cycle, SIGNS };
 })();
 if (typeof module !== 'undefined') module.exports = Moonsulk;

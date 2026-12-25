@@ -14,7 +14,8 @@ node --test prototype/engine.test.js # runs the tests
 ```
 
 - `prototype/engine.js`: moon phases, signs, Mercury retrograde and cycle estimates, computed offline
-- `prototype/index.html`: the interface
+- `prototype/scene.js`: the moon, blanket and sky, drawn in one WebGL shader
+- `prototype/app.js`, `prototype/index.html`: the interface
 
 The prototype keeps its data in your browser and loads its fonts from Google Fonts.
 
