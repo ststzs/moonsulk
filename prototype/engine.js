@@ -48,7 +48,7 @@ const Moonsulk = (() => {
     let level = day <= 2 ? 4 : day <= periodLen ? 3 : next - now <= 2 ? 3 : next - now <= 7 ? 2 : next - now <= 11 || day <= periodLen + 3 ? 1 : 0;
     if (late) level = 4;
     return { day, length, spread, gaps, late, level, last: key(last), from: key(next - spread), to: key(next + spread),
-      inFrom: next - spread - now, inTo: next + spread - now, onPeriod: day <= periodLen };
+      inFrom: next - spread - now, inTo: next + spread - now, onPeriod: day <= periodLen, periodLen };
   };
   // Any day on the timeline: past days use what was known then, future days repeat the usual length.
   const day = (starts, k, now, typical = 28, periodLen = 5) => {
@@ -60,6 +60,9 @@ const Moonsulk = (() => {
     const c = made.length ? cycle([made[made.length - 1]], k, base.length, periodLen) : cycle(starts, k, typical, periodLen);
     return { ...c, late: 0, level: made.length || !c.late ? c.level : 3, length: base.length, when: 'future', toNext: null, likely: Math.abs(n - near) <= base.spread + Math.max(0, i) };
   };
+  // Rough phase of a cycle day. Ovulation is placed 14 days before the next period, a textbook average and nothing more.
+  const phase = d => { if (d.late) return 'late'; const ov = Math.max(d.periodLen + 2, d.length - 14);
+    return d.onPeriod ? 'period' : d.day < ov - 1 ? 'follicular' : d.day <= ov + 1 ? 'ovulation' : 'luteal'; };
   // How many of the recorded cycles had each tag logged in the week before the next period.
   const before = (starts, logs) => { const s = starts.map(num).sort((a, b) => a - b), out = {};
     s.slice(1).slice(-6).forEach((n, i, a) => { const seen = new Set();
@@ -67,6 +70,6 @@ const Moonsulk = (() => {
       seen.forEach(x => { out[x] = out[x] || a.map(() => false); out[x][i] = true; }); });
     return Object.entries(out).sort((a, b) => b[1].filter(Boolean).length - a[1].filter(Boolean).length); };
   const angleAt = n => mod(moonLon(n - 10957) - sunLon(n - 10957), 360); // n may be fractional
-  return { angleAt, day, before, num, key, today, sky, sunSign, cycle, SIGNS };
+  return { angleAt, day, phase, before, num, key, today, sky, sunSign, cycle, SIGNS };
 })();
 if (typeof module !== 'undefined') module.exports = Moonsulk;

@@ -18,6 +18,7 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3{font:400 24px/1.12 var(--serif);text-wrap:bal
 #today{background:var(--cloth)}
 #hero{position:relative;height:calc(100% - 34px);min-height:560px;display:flex;flex-direction:column;justify-content:flex-end}
 #sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+#thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #poke{position:absolute;left:12%;right:12%;top:12%;height:34%;border-radius:50%}
 #head{position:absolute;top:0;left:0;right:0;padding:16px 20px;display:flex;justify-content:space-between;gap:16px;font-weight:500;font-size:15px;pointer-events:none}
 #head div:last-child{text-align:right}#head button{pointer-events:auto}
@@ -31,7 +32,10 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3{font:400 24px/1.12 var(--serif);text-wrap:bal
 #ruler i{flex:0 0 46px;height:62px;scroll-snap-align:center;font-style:normal;text-align:center;font-size:13px;color:var(--soft);padding-top:7px;cursor:pointer;user-select:none;-webkit-user-select:none}
 #ruler b{display:block;font-weight:600;font-size:17px;line-height:1.25;color:var(--bone)}#ruler u{display:block;width:7px;height:7px;border-radius:50%;margin:3px auto 0;border:1.500px solid transparent}
 #ruler .p u{background:#f0616c;border-color:#f0616c}#ruler .e u{border-color:#f0616c}
-#more{padding:0 20px 34px}#more section{padding:20px 0 0}#more section+section{margin-top:26px;border-top:1px solid #7a3543}#more p{margin-top:8px;max-width:36em}
+#more{padding:0 20px 34px}#more section{padding:20px 0 0}#more h3{font-size:19px;margin-top:18px}#more .cur{display:block;margin:16px 0 4px;overflow:visible;fill:none;stroke-width:2.600;stroke-linecap:round}.cur text{font:500 13px "Hanken Grotesk",sans-serif;stroke:none}
+.signs{display:flex;gap:4px 18px;overflow-x:auto;margin:8px -20px 0;padding:0 20px;scrollbar-width:none}.signs::-webkit-scrollbar{display:none}.signs button{flex:none;min-height:46px;font:400 21px/1 var(--serif);color:#c99aa0;border-bottom:2px solid transparent}.signs [aria-checked=true]{color:var(--bone);border-color:var(--bone)}
+.tol{display:flex;align-items:center;gap:14px;margin-top:14px}.tol span{display:flex;gap:5px}.tol u{width:20px;height:6px;border-radius:3px;background:#7f3a49}.tol u.y{background:#ff7d86}.tol b{font-weight:600}
+#more section+section{margin-top:26px;border-top:1px solid #7a3543}#more p{margin-top:8px;max-width:36em}
 .fine{color:var(--soft);font-size:14px}
 dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0}dt{color:var(--soft)}dd{font-weight:600;text-align:right}
 
@@ -75,15 +79,18 @@ input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--bone);border:0;box-shadow:0 2px 8px #0008}input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--bone);border:0}
 fieldset{border:0;padding:0;margin:24px 0 0}legend{padding:0;font-weight:600}
 .flow{display:grid;grid-template-columns:repeat(4,1fr);margin-top:10px;background:var(--lift);border-radius:14px;padding:4px}.flow label{cursor:pointer}.flow span{display:grid;justify-items:center;gap:4px;padding:9px 0 8px;border-radius:11px;font-size:14px;font-weight:500;color:var(--soft)}.flow svg{width:22px;height:26px}
-.flow input,.words input{position:absolute;opacity:0;width:1px;height:1px}.flow :checked+span{background:var(--red);color:#fff}.flow :focus-visible+span,.words :focus-visible+span{outline:2px solid var(--bone);outline-offset:2px}
-.words{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:4px}.words label{cursor:pointer;min-height:44px;display:flex;align-items:center}.words span{font:400 22px/1.3 var(--serif);color:#a88587;border-bottom:2px solid transparent}.words :checked+span{color:var(--bone);border-color:var(--red)}
+.flow input,.tiles input{position:absolute;opacity:0;width:1px;height:1px}.flow :checked+span{background:var(--red);color:#fff}.flow :focus-visible+span,.tiles :focus-visible+span{outline:2px solid var(--bone);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.tiles label{cursor:pointer}.tiles span{display:grid;justify-items:center;gap:6px;padding:11px 2px 9px;border-radius:14px;font-size:13px;font-weight:500;color:var(--soft);text-align:center;box-shadow:inset 0 0 0 1.500px transparent}.tiles svg{width:42px;height:42px;opacity:.82}.tiles :checked+span{background:#5a1c2a;color:var(--bone);box-shadow:inset 0 0 0 1.500px var(--bone)}.tiles :checked+span svg{opacity:1}
+.soft{color:var(--soft);margin-top:6px}.meet #sub,.meet #say,.meet #strip,.meet #bar{visibility:hidden}.pips{display:flex;gap:6px}.pips u{width:8px;height:8px;border-radius:50%;background:#5a3541}.pips u.y{background:var(--bone)}
+.pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px}.pick button{height:46px;border-radius:13px;font-weight:500;display:grid;align-content:center;justify-items:center;line-height:1.2}.pick small{font-size:13px;line-height:1;color:#ff9aa0;font-weight:500}.pick small:empty{display:none}.pick :disabled{opacity:.3}.pick [aria-pressed=true]{background:var(--red);color:#fff}.pick [aria-pressed=true] small{color:#fff}
+.bigstep{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.bigstep button{width:56px;height:56px;border-radius:16px;background:var(--lift);font-size:24px}.bigstep span{font:400 22px/1 var(--serif)}.bigstep output{font-size:52px}.roast{font:400 23px/1.2 var(--serif);margin-top:18px;min-height:56px}.meet #n{flex:1.700}.meet dialog{max-height:66%}.btn:disabled{opacity:.4;cursor:default}
 #toast{position:absolute;left:12px;right:12px;bottom:76px;z-index:5;background:var(--bone);color:var(--dark);border-radius:14px;padding:0 6px 0 16px;min-height:50px;display:flex;justify-content:space-between;align-items:center;font-weight:500}#toast button{font-weight:600;padding:0 12px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 @media(max-height:640px){#quip{font-size:22px}#nums{margin-top:12px}#nums b{font-size:28px}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60%)}}}
 </style></head><body>
 <div id="app">
 <section class="v" id="today" aria-label="Today">
- <div id="hero"><canvas id="sky" role="img" aria-label="The moon under its blanket"></canvas><button id="poke" aria-label="Poke the moon"></button>
+ <div id="hero"><canvas id="sky" role="img" aria-label="The moon under its blanket"></canvas><svg id="thread" aria-hidden="true" fill="none" stroke-width="3.400" stroke-linecap="round"></svg><button id="poke" aria-label="Poke the moon"></button>
   <div id="head"><div><span id="date"></span><br><button class="link" id="sub"></button></div><div id="phase"></div></div>
   <div id="say"><h1 id="quip"></h1><div id="nums"></div></div>
   <div id="strip"><div id="ruler" role="slider" tabindex="0" aria-label="Day"></div></div></div>
@@ -104,6 +111,10 @@ fieldset{border:0;padding:0;margin:24px 0 0}legend{padding:0;font-weight:600}
 </script>
 <script>
 /*SCENE*/
+</script>
+<script>
+/*LINES*/
+/*ICONS*/
 </script>
 <script>
 /*APP*/

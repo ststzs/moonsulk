@@ -16,3 +16,8 @@ t('a past day counts down to the start that really came',()=>{const d=M.day(['20
 t('when late, the forecast starts tomorrow',()=>{const s=['2024-01-01'];a.ok(M.day(s,'2024-02-20','2024-02-10').day<=10)});
 t('tags from the week before a period are counted per cycle',()=>{const l=m=>({mood:m,sym:[]});
   a.deepEqual(M.before(['2024-01-01','2024-01-29','2024-02-26'],{'2024-01-27':l(['Weepy']),'2024-02-24':l(['Weepy','Flat']),'2024-02-10':l(['Calm'])}),[['Weepy',[true,true]],['Flat',[false,true]]])});
+t('phases follow the calendar',()=>{const p=k=>M.phase(M.cycle(['2024-01-01'],k));
+  a.deepEqual(['2024-01-03','2024-01-08','2024-01-14','2024-01-24','2024-02-10'].map(p),['period','follicular','ovulation','luteal','late'])});
+t('the moon has enough to say, short enough to fit',()=>{const L=require('./lines.js'),all=[...L.daily.flat(),...Object.values(L.moon).flat(),...Object.values(L.sun).flat()];
+  a.ok(all.length>=180);a.equal(new Set(all).size,all.length);a.ok(L.daily.flat().every(x=>x.length<=74),L.daily.flat().filter(x=>x.length>74).join());
+  for(const k of ['moon','sun','meet','them'])a.deepEqual(Object.keys(L[k]),M.SIGNS)});

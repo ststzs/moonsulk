@@ -15,6 +15,8 @@ node --test prototype/engine.test.js # runs the tests
 
 - `prototype/engine.js`: moon phases, signs, Mercury retrograde and cycle estimates, computed offline
 - `prototype/scene.js`: the moon, blanket and sky, drawn in one WebGL shader
+- `prototype/lines.js`: everything the moon says, plus the short facts about cycle phases
+- `prototype/icons.js`: mood and symptom icons
 - `prototype/app.js`, `prototype/index.html`: the interface
 
 The prototype keeps its data in your browser and loads its fonts from Google Fonts.
@@ -29,7 +31,7 @@ The prototype keeps its data in your browser and loads its fonts from Google Fon
 
 ## Good to know
 
-Dates are estimates from what you log. They are not birth control or medical advice. The astrology is for fun and never affects the estimates.
+Dates and cycle phases are estimates from what you log, and the hormone curve is a textbook pattern, not a measurement. They are not birth control or medical advice. The astrology is for fun and never affects the estimates.
 
 ## License
 

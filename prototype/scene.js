@@ -35,7 +35,7 @@ const vec3 BONE=vec3(.965,.915,.840),RED=vec3(.302,.078,.129);
 float gs(float x,float w){x/=w;return exp(-x*x);}
 float lv(float a,float b,float c,float d,float e){return L<1.?mix(a,b,L):L<2.?mix(b,c,L-1.):L<3.?mix(c,d,L-2.):mix(d,e,L-3.);}
 const vec2 E=vec2(.335,.000);const float ER=.182;
-float lid(vec2 q){float o=lv(.20,.38,.50,.53,.46);o=mix(o,1.02,B);
+float lid(vec2 q){float o=lv(.20,.38,.50,.53,.46);o=mix(o,.80,B);
  return E.y+ER*(1.-2.*o)+lv(-.08,-.03,.05,.24,.20)*(abs(q.x)-E.x)*(1.-B)-(q.x*q.x-2.*E.x*abs(q.x)+E.x*E.x)*mix(.5,-2.2,B);}
 float face(vec2 q){float ax=abs(q.x),h=0.;vec2 d=vec2(ax,q.y)-E;
  float r=length(d)/(ER*1.55);h+=.075*pow(max(0.,1.-r*r),1.5);     // lid dome
@@ -69,7 +69,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/Q;vec2 wh=R/Q,p=(px-
  // sky
  float v=clamp(px.y/(G.y+G.z*1.15),0.,1.);vec3 c=mix(S0,S1,v*v*(1.4-.4*v));
  c+=S1*(fb(vec3(px.x/190.,px.y/46.,3.))-.5)*.42*v;
- vec2 st=px/15.,si=floor(st);vec3 sr=h3(vec3(si,2.));if(sr.z>.905){float m=pow(sr.x,4.);
+ vec2 st=px/15.,si=floor(st);vec3 sr=h3(vec3(si,2.));if(sr.z>.86){float m=pow(sr.x,4.);
   c+=BONE*(.34+.66*m)*smoothstep(.62+.95*m,.1,length((fract(st)-.25-.5*sr.xy)*15.))*(1.-.75*v);}
  c+=mix(S1,BONE,.55)*exp(-max(0.,d-1.)*3.1)*(.05+.27*lit);
  // moon
@@ -85,7 +85,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/Q;vec2 wh=R/Q,p=(px-
   vec3 m=al*(day*sh*1.06+(.17+.15*z)*sh*(mix(S1,vec3(.75,.70,.72),.45)+.18)*(1.-day));
   // eye
   vec2 ed=vec2(abs(q.x),q.y)-E;float er=length(ed),ly=lid(q),w=aa/G.z*1.2;
-  float op=smoothstep(ER+w,ER-w,er)*smoothstep(ly+w,ly-w,q.y)*smoothstep(-ER*.80-w,-ER*.80+w,ed.y-.16*ed.x*ed.x);
+  float op=smoothstep(ER+w,ER-w,er)*smoothstep(ly+w,ly-w,q.y)*smoothstep(-ER*.80-w,-ER*.80+w,ed.y-.16*ed.x*ed.x)*(1.-smoothstep(.80,.97,B));
   if(op>0.){vec2 g=vec2(q.x-sign(q.x)*E.x,ed.y)-vec2(X*.060,lv(.0,-.03,-.045,-.05,-.02));
    float pr=length(g);vec3 ec=mix(vec3(.97,.94,.90),vec3(.80,.74,.70),er/ER)*(.18+.86*max(day,.26));
    ec=mix(ec,vec3(.105,.060,.060),smoothstep(.122+w,.122-w,pr));
@@ -94,7 +94,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/Q;vec2 wh=R/Q,p=(px-
    ec*=mix(.34,1.,smoothstep(0.,.050,ly-q.y));
    ec+=vec3(1.,.96,.90)*(smoothstep(.026+w,.026-w,length(g-vec2(-.045,.030)))*.95+smoothstep(.012+w,.012-w,length(g-vec2(.042,-.045)))*.45);
    m=mix(m,ec*1.12,op);}
-  float le=(1.-smoothstep(ER*.98,ER*1.10,er))*gs(q.y-ly-.004,.0100)*smoothstep(-ER*.9,-ER*.6,ed.y);m*=1.-.72*le;      // lash line
+  float le=(1.-smoothstep(ER*.98,ER*1.10,er))*gs(q.y-ly-.004,.0100)*smoothstep(-ER*.9,-ER*.6,ed.y);m*=1.-mix(.72,.86,B)*le;      // lash line
   m*=mix(.42,1.,smoothstep(0.,G.z*.20,-s+G.z*.012));
   m=1.06*(1.-exp(-1.55*m));c=mix(c,m,smoothstep(1.+aa/G.z,1.-aa/G.z,d));}
  // hood, pulled over from behind between levels 3 and 4
@@ -144,3 +144,6 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/Q;vec2 wh=R/Q,p=(px-
   canvas.addEventListener('webglcontextrestored', () => { init(); if (last) draw(last); });
   return { draw };
 };
+// The same hem line as in the shader, so other things can sit on the blanket. Returns y for x, in CSS pixels.
+Scene.hem = (o, x) => { const u = (x - o.cx) / o.r, L = Math.max(0, Math.min(3.999, o.level)), i = Math.floor(L), v = a => a[i] + (a[i + 1] - a[i]) * (L - i);
+  return o.cy + o.r * (v([1.2, .86, .6, .42, .205]) + .03 * Math.sin(u * 3.1 + .6) + .02 * Math.sin(u * 7.3 + 2) + .13 * u * u * v([0, .45, 1, 1, 1])); };
