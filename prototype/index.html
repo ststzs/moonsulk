@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moonsulk prototype</title>
+<meta name="claude:search" content="Moonsulk, a clickable phone app prototype: a playful period and cycle tracker with moon phases and astrology. A grumpy moon under a blanket changes with the cycle day. People log days, browse a calendar with moon phases, see a sulk type card and set discreet notifications. Dark plum night look with a cream moon and coral blanket.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#241230;--deep:#190b23;--up:#38204a;--line:#573a6b;--ink:#fff3dc;--soft:#cdb7d6;--red:#ff6f59;--on:#2a0f1c}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3,.big{font-family:Grandstander,Figtree,cursive;font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+#app{height:100%;max-width:440px;margin:auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:600px) and (min-height:700px){#app{height:min(100% - 40px,900px);top:20px;border-radius:38px;box-shadow:0 0 0 8px #0d0513}}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.pad{padding:20px 20px 28px}
+nav{display:flex;background:var(--deep);padding:6px 8px 10px}
+nav a{flex:1;display:grid;justify-items:center;gap:2px;padding:7px 0;color:var(--soft);text-decoration:none;font-size:13px;font-weight:600;border-radius:14px}
+nav a[aria-current]{color:var(--ink);background:var(--up)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sample{display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:14px;color:var(--soft);background:var(--deep)}
+.sample button,.link{text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--ink);padding:0}
+.top{display:flex;justify-content:space-between;padding:16px 20px 0;font-weight:600}.top span:last-child{color:var(--soft)}
+#moon{display:block;width:100%;padding:0;height:auto}#moon svg{display:block;width:100%}
+.day{padding:0 20px;text-align:center}.day h1{font-size:44px}.day p{color:var(--soft);font-size:17px;margin-top:4px}
+.sulk{background:var(--ink);color:var(--on);margin:20px 0 0;padding:22px 20px 24px}.sulk h2{font-size:26px;margin:4px 0 10px}.sulk p{font-size:16px}.sulk small{font-size:14px;font-weight:600}
+.btn{display:block;width:100%;background:var(--red);color:var(--on);font-weight:700;font-size:17px;border-radius:18px;padding:13px 18px;margin-top:14px}
+.btn.alt{background:var(--up);color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;margin-top:24px}.facts b{display:block;font-size:18px}.facts span,.fine{color:var(--soft);font-size:14px}
+.fine{margin-top:18px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.mh h1{font-size:28px}.mh div{display:flex;gap:6px}
+.sq{width:44px;border-radius:14px;background:var(--up);font-size:20px;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal i{font-style:normal;text-align:center;font-size:13px;color:var(--soft);padding-bottom:4px}
+.cal button{padding:5px 0 6px;border-radius:14px;display:grid;justify-items:center;gap:3px;min-height:58px;font-weight:600;border:2px solid transparent;position:relative}
+.cal svg{width:18px;height:18px}.cal .p{background:var(--red);color:var(--on)}.cal .e{border:2px dashed var(--red)}.cal .t{border:2px solid var(--ink)}
+.cal .l::after{content:"";position:absolute;right:6px;top:6px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;font-size:14px;color:var(--soft)}.key span{display:flex;align-items:center;gap:6px}.key b{width:16px;height:16px;border-radius:5px;border:2px solid var(--red)}
+.hist{margin-top:26px}.hist h2{font-size:21px;margin-bottom:10px}.bar{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px;margin-top:7px;font-size:14px}.bar div{background:var(--up);border-radius:9px;height:28px;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;font-weight:700;position:relative;overflow:hidden}.bar u{position:absolute;inset:0 auto 0 0;background:var(--red)}
+.card{background:var(--red);color:var(--on);border-radius:28px;overflow:hidden;margin-top:16px}.card>div{padding:0 22px 22px}.card h2{font-size:36px}.card p{margin-top:8px;font-weight:600}.card small{display:block;margin-top:16px;font-size:14px;font-weight:700}
+.card svg{display:block;width:100%;background:var(--deep);margin-bottom:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}.row small{display:block;color:var(--soft);font-size:14px}
+input[type=date],input[type=number]{background:var(--up);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;font-size:16px;color-scheme:dark}input[type=number]{width:84px}
+input[type=checkbox]{appearance:none;flex:none;width:54px;height:32px;border-radius:20px;background:var(--line);position:relative;cursor:pointer;margin:0}input[type=checkbox]::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--ink);top:4px;left:4px}input[type=checkbox]:checked{background:var(--red)}input[type=checkbox]:checked::after{left:26px}
+.note{background:var(--ink);color:var(--on);border-radius:20px;padding:13px 16px;margin:14px 0 4px;font-size:15px}.note b{display:block}
+h2.s{font-size:22px;margin-top:28px}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:100%;max-width:440px;max-height:90%;margin:auto auto 0;border-radius:28px 28px 0 0;overflow-y:auto}dialog::backdrop{background:#0d0513cc}
+dialog form{padding:22px 20px 26px}dialog h1{font-size:27px}fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:700;padding:0;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{cursor:pointer}.chips input{position:absolute;opacity:0}.chips span{display:flex;align-items:center;min-height:44px;padding:0 15px;border-radius:22px;background:var(--up);font-weight:600}.chips input:checked+span{background:var(--ink);color:var(--on)}.chips input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+#toast{position:absolute;left:16px;right:16px;bottom:92px;background:var(--ink);color:var(--on);border-radius:16px;padding:4px 8px 4px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:600}#toast[hidden]{display:none}#toast button{color:var(--on);text-decoration:underline;font-weight:700;padding:0 10px}
+@media(prefers-reduced-motion:no-preference){.bob{animation:b 5s ease-in-out infinite alternate}.blk{transition:transform .5s}@keyframes b{to{transform:translateY(-5px)}}}
+</style></head><body>
+<div id="app">
+<div class="sample" id="sample"><span>Sample data</span><button id="mine">Start with mine</button></div>
+<main id="main"></main>
+<nav id="nav">
+<a href="#today"><svg viewBox="0 0 24 24"><path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>Today</a>
+<a href="#calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</a>
+<a href="#card"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9.500 16q2.500-2.500 5 0M10 9v1M14 9v1"/></svg>Sulk card</a>
+<a href="#me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg>Me</a></nav>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+/*ENGINE*/
+</script>
+<script>{
+const M=Moonsulk,$=s=>document.querySelector(s),T=()=>M.today(),fmt=(k,o={day:'numeric',month:'short'})=>new Date(M.num(k)*864e5).toLocaleDateString('en-GB',{...o,timeZone:'UTC'});
+const LEVELS=['Fine','Fine, technically','Don’t start','Under the blanket','Do not perceive me'];
+const LINES=[
+ ['You answered a message within the hour. Who is she.','Suspiciously functional today. Tell no one or they’ll expect it.','You could do your taxes right now. You won’t, but you could.','Main character lighting. Use it before it wears off.'],
+ ['Mood: a cat on a windowsill. Approachable, on your terms.','You’ll say “no worries” and mean it about 70 percent.','Good day for plans. Better day for cancelling one.','Mildly radiant. Don’t make it a whole thing.'],
+ ['Someone will chew near you today. Stay strong.','Everything is fine. It’s everyone’s tone that isn’t.','You’re not overreacting. You’re reacting in high definition.','Draft the text. Admire the text. Delete the text.'],
+ ['The blanket is a personality now.','Cry at the advert. It was a good advert.','You’ve moved from the bed to the sofa. That counts as travel.','Snacks are a food group and today they’re the only one.'],
+ ['You owe the world nothing. Possibly less.','Out of office. Out of bed is under review.','Today’s agenda: hot water bottle, then a different hot water bottle.','The moon also disappears every month and nobody asks it to smile.']];
+const SKY={Aries:'Moon in Aries: pick a fight with a jar lid, not a person.',Taurus:'Moon in Taurus: the soft trousers have won.',Gemini:'Moon in Gemini: two moods, one group chat.',Cancer:'Moon in Cancer: old photos are off limits after 9pm.',Leo:'Moon in Leo: sulk, but with an audience.',Virgo:'Moon in Virgo: you will reorganise a drawer at someone.',Libra:'Moon in Libra: choosing dinner may take until breakfast.',Scorpio:'Moon in Scorpio: you know what they did. So does the moon.',Sagittarius:'Moon in Sagittarius: do not book the flight.',Capricorn:'Moon in Capricorn: scheduling your feelings for Thursday.',Aquarius:'Moon in Aquarius: detached, hydrated, unavailable.',Pisces:'Moon in Pisces: that song is not about you. Skip it anyway.'};
+const TYPES=[['Silent Sulker','Your cycle starts near the new moon. You go dark, tell nobody and come back with a haircut.'],['Slow Simmer','Your cycle starts as the moon grows. You say “it’s fine” at gradually increasing volume.'],['Dramatic Eclipse','Your cycle starts near the full moon. You don’t enter a mood, you premiere it.'],['Professional Sigher','Your cycle starts as the moon shrinks. One exhale and the whole room apologises.']];
+const FLOW=['None','Light','Medium','Heavy'],MOOD=['Calm','Bright','Weepy','Irritable','Anxious','Flat'],SYM=['Cramps','Headache','Bloating','Sore chest','Tired','Cravings','Back ache','Bad sleep'];
+const sampleState=()=>{const t=M.num(T()),b=[24,51,80,107,136].map(n=>M.key(t-n));return{sample:true,starts:b.reverse(),typical:28,len:5,birth:'1999-11-08',discreet:false,logs:{[M.key(t-1)]:{flow:0,mood:['Irritable'],sym:['Cravings'],lvl:null},[M.key(t-22)]:{flow:2,mood:['Flat'],sym:['Cramps','Tired'],lvl:4}}}};
+const KEY='moonsulk-proto-1';let S,month,poke=0,undo=null,timer;
+const isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&M.key(M.num(k))===k;
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.starts)&&s.logs)return s}catch{}return sampleState()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const change=(msg,fn)=>{const old=JSON.stringify(S);fn();save();draw();undo=()=>{S=JSON.parse(old);save();draw()};$('#toast span').textContent=msg;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,6000)};
+
+const lit=(r,a)=>{const w=a>180,x=w?360-a:a,c=Math.cos(x*Math.PI/180);return`<path ${w?'transform="scale(-1 1)"':''} d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(c)*r} ${r} 0 0 ${c>0?0:1} 0 ${-r}Z" fill="#fff0cf"/>`};
+const mini=a=>`<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9" fill="#7a5f8d"/>${lit(9,a)}<circle r="9" fill="none" stroke="#190b23"/></svg>`;
+const STARS=[[30,60,3],[64,130,2],[42,214,2.500],[92,34,2],[318,48,3],[338,120,2],[300,190,2],[270,22,2],[20,150,1.500],[346,232,3]];
+const moon=(l,a)=>{const y=[118,96,66,34,6][l],eye=[
+ '<circle cx="-34" cy="-14" r="8"/><circle cx="34" cy="-14" r="8"/>',
+ '<path d="M-44-14h20a10 10 0 0 1-20 0zM24-14h20a10 10 0 0 1-20 0z"/>',
+ '<path d="M-46-14h24a12 11 0 0 1-24 0zM22-14h24a12 11 0 0 1-24 0z"/><path class="s" d="M-50-28l26 5M50-28l-26 5"/>',
+ '<path d="M-46-20l24 7a12 11 0 0 1-24-1zM46-20l-24 7a12 11 0 0 0 24-1z"/><path class="s" d="M-52-36l30 11M52-36l-30 11"/>',
+ '<path class="s" d="M-48-24q12 9 26 2M48-24q-12 9-26 2M-52-42l28 7M52-42l-28 7"/>'][l],
+ mouth=['M-13 18q14 11 27-3','M-13 22q14 3 26-3','M-14 25h28','M-15 31q15-14 30 0','M-15 31q15-14 30 0'][l];
+return`<svg viewBox="0 0 360 296" role="img" aria-label="A moon under a coral blanket, sulk level ${LEVELS[l]}"><style>.f{fill:#2a1230}.f .s,.s{fill:none;stroke:#2a1230;stroke-width:6;stroke-linecap:round}</style>
+${STARS.map(s=>`<circle cx="${s[0]}" cy="${s[1]}" r="${s[2]}" fill="#fff0cf"/>`).join('')}
+<defs><clipPath id="c"><rect width="360" height="296"/></clipPath></defs><g clip-path="url(#c)"><g class="bob"><g transform="translate(180 146)"><circle r="112" fill="#b59bc2"/>${lit(112,a)}
+<g fill="#2a1230" opacity=".1"><circle cx="-66" cy="-54" r="15"/><circle cx="58" cy="-72" r="10"/><circle cx="82" cy="22" r="13"/><circle cx="-84" cy="14" r="8"/></g>
+<g class="f">${eye}<path class="s" d="${mouth}"/></g><ellipse cx="-60" cy="12" rx="13" ry="7" fill="#ff6f59" opacity=".55"/><ellipse cx="60" cy="12" rx="13" ry="7" fill="#ff6f59" opacity=".55"/></g></g>
+${l==4?'<path d="M58 262C34 110 78 20 180 18s146 92 122 244l-30-20c14-104-14-170-92-170S74 138 88 242z" fill="#e85843"/><path d="M66 180C62 88 100 30 180 28" fill="none" stroke="#ff9a85" stroke-width="5" stroke-linecap="round"/>':''}
+<g class="blk" transform="translate(0 ${y})"><path d="M14 330C20 236 40 188 76 172c34 12 66-6 104 2 36 8 72-14 106 0 36 18 54 66 60 156v90H14z" fill="#ff6f59"/><path d="M286 174c36 18 54 66 60 156v90H262c22-90 34-170 24-246z" fill="#e0503d"/><path d="M76 172c34 12 66-6 104 2 36 8 72-14 106 0" fill="none" stroke="#ffb3a0" stroke-width="7" stroke-linecap="round"/><path d="M104 214q-10 40-30 74M176 210q6 44-6 90M232 212q14 30 14 60" fill="none" stroke="#d94c39" stroke-width="5" stroke-linecap="round"/><ellipse cx="122" cy="176" rx="17" ry="13" fill="#fff0cf"/><ellipse cx="238" cy="172" rx="17" ry="13" fill="#e9d3bb"/></g></g></svg>`};
+
+const now=()=>{const k=T(),c=M.cycle(S.starts,k,S.typical,S.len),o=S.logs[k]?.lvl;return{k,c,sky:M.sky(k),l:o??(c?c.level:0)}};
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const nextText=c=>!c?'Log a start and I’ll sulk accordingly':c.late?`${plural(c.late,'day')} past the usual range`:c.onPeriod?'Period, in progress. Be nice to you.':c.inFrom<=0?`Any day now, until ${fmt(c.to)}`:`Next period in ${c.inFrom} to ${c.inTo} days`;
+const line=n=>LINES[n.l][(M.num(n.k)+poke)%LINES[n.l].length];
+const type=()=>{const s=[...S.starts].sort().pop();return s?TYPES[Math.floor(((M.sky(s).angle+45)%360)/90)]:null};
+const V={
+today(){const n=now(),{c,sky}=n;return`<div class="top"><span>${fmt(n.k,{weekday:'long',day:'numeric',month:'long'})}</span><span>${sky.phase}</span></div>
+<button id="moon" aria-label="Poke the moon for another line">${moon(n.l,sky.angle)}</button>
+<div class="day" style="padding-top:14px"><h1>${c?`Day ${c.day}`:'No days yet'}</h1><p>${nextText(c)}</p></div>
+<section class="sulk"><small>Daily sulk</small><h2>${line(n)}</h2><p>${SKY[sky.moonSign]}${sky.retro?' Also, Mercury is in retrograde, so blame that.':''}</p></section>
+<div class="pad"><button class="btn" data-log="${n.k}" style="margin-top:0">Log today</button>${c&&c.onPeriod?'':`<button class="btn alt" id="began">My period started</button>`}
+<div class="facts"><div><span>Sulk level</span><b>${LEVELS[n.l]}</b></div><div><span>Moon</span><b>${sky.moonSign}, ${sky.lit}% lit</b></div>${c?`<div><span>Usual cycle</span><b>${c.length} days</b></div><div><span>Likely start</span><b>${fmt(c.from)} to ${fmt(c.to)}</b></div>`:''}</div>
+<p class="fine">Dates are estimates from your own log, not birth control or medical advice. The astrology is for fun and never changes them.</p></div>`},
+calendar(){const t=M.num(T()),[y,m]=month,first=Date.UTC(y,m,1)/864e5,n=new Date(Date.UTC(y,m+1,0)).getUTCDate(),pad=(new Date(first*864e5).getUTCDay()+6)%7,c=M.cycle(S.starts,T(),S.typical,S.len),st=S.starts.map(M.num);
+const est=d=>c&&d>t&&[0,1,2].some(i=>Math.abs(d-(M.num(c.last)+c.length*(i+1)))<=c.spread+i);
+let h='';for(let i=0;i<n;i++){const d=first+i,k=M.key(d),L=S.logs[k],p=d<=t&&(L?.flow>0||st.some(s=>d>=s&&d<s+S.len)&&L?.flow!==0||st.includes(d)),e=!p&&est(d);h+=`<button data-log="${k}" class="${p?'p ':''}${e?'e ':''}${d===t?'t ':''}${L?'l':''}" ${i?'':`style="grid-column:${pad+1}"`} aria-label="${fmt(k)}, ${M.sky(k).phase}${p?', period':e?', likely start':''}">${i+1}${mini(M.sky(k).angle)}</button>`}
+const s=[...st].sort((a,b)=>a-b),g=s.slice(1).map((x,i)=>[s[i],x-s[i]]).slice(-6).reverse(),mx=Math.max(35,...g.map(x=>x[1]));
+return`<div class="pad"><div class="mh"><h1>${fmt(M.key(first),{month:'long',year:'numeric'})}</h1><div><button class="sq" data-m="-1" aria-label="Previous month">‹</button><button class="sq" data-m="1" aria-label="Next month">›</button></div></div>
+<div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<i>${x}</i>`).join('')}${h}</div>
+<div class="key"><span><b style="background:var(--red)"></b>Period</span><span><b style="border-style:dashed"></b>Likely start</span><span>Tap a day to edit it</span></div>
+<section class="hist"><h2>Past cycles</h2>${g.length?g.map(([a,l])=>`<div class="bar"><span>${fmt(M.key(a))}</span><div><u style="width:${S.len/mx*100}%"></u>${l} days</div></div>`).join(''):'<p class="fine">Two logged starts make one cycle. You’re getting there.</p>'}</section></div>`},
+card(){const n=now(),t=type();return`<div class="pad"><h1 style="font-size:30px">Your sulk type</h1>${t?`<div class="card">${moon(n.l,n.sky.angle)}<div><h2>${t[0]}</h2><p>${t[1]}</p>${S.birth?`<small>${M.sunSign(S.birth)} sun, ${LEVELS[n.l].toLowerCase()}</small>`:''}</div></div>
+<button class="btn" id="copy">Copy as text</button><p class="fine">The card never shows your dates or cycle day. In the Android app you’ll share it as an image.</p>`:'<p class="fine">Log one period start and the moon will judge you properly.</p>'}</div>`},
+me(){const n=now();return`<div class="pad"><h1 style="font-size:30px">Me and my moods</h1>
+<div class="row" style="margin-top:12px"><label for="birth">Birthday<small>${S.birth?`${M.sunSign(S.birth)} sun`:'For your sun sign'}</small></label><input type="date" id="birth" value="${S.birth||''}" max="${n.k}"></div>
+<div class="row"><label for="len">Period length<small>Days, usually</small></label><input type="number" id="len" min="1" max="12" value="${S.len}"></div>
+<div class="row"><label for="typ">Cycle length<small>Used until you’ve logged two starts</small></label><input type="number" id="typ" min="15" max="90" value="${S.typical}"></div>
+<h2 class="s">Notifications</h2><div class="row"><label for="disc">Discreet mode<small>Looks like a plain moon phase app</small></label><input type="checkbox" id="disc" ${S.discreet?'checked':''}></div>
+<div class="note">${S.discreet?`<b>Moon phases</b>${n.sky.phase}, ${n.sky.lit}% lit tonight.`:`<b>Moonsulk</b>${n.c&&!n.c.onPeriod&&n.c.inFrom>0?`Blanket season in ${plural(n.c.inFrom,'day')} or so. Hide the white trousers.`:'Checking in. Quietly. From a distance.'}`}</div><p class="fine" style="margin-top:8px">Preview of how it will look on your lock screen.</p>
+<h2 class="s">Your data</h2><p style="margin-top:8px">No account and no ads. This prototype saves only in this browser. The Android app will have no internet permission at all.</p>
+<button class="btn alt" id="wipe">Erase everything</button></div>`}};
+const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'today';
+const draw=(top)=>{const v=view(),y=$('#main').scrollTop;$('#main').innerHTML=V[v]();$('#main').scrollTop=top===true?0:y;$('#sample').hidden=!S.sample;$('#sample').style.display=S.sample?'':'none';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+const start=k=>{S.starts=S.starts.filter(s=>Math.abs(M.num(s)-M.num(k))>=10);S.starts.push(k);S.starts.sort()};
+const chips=(name,t,a,on)=>a.map((x,i)=>`<label><input type="${t}" name="${name}" value="${i}" ${on(x,i)?'checked':''}><span>${x}</span></label>`).join('');
+const D=$('#dlg');
+const logDay=k=>{if(M.num(k)>M.num(T())){const s=M.sky(k);D.innerHTML=`<form method="dialog"><h1>${fmt(k,{weekday:'long',day:'numeric',month:'long'})}</h1><p style="margin-top:10px">${s.phase} in ${s.moonSign}, ${s.lit}% lit.${s.retro?' Mercury is in retrograde.':''}</p><p class="fine">You can log this day once it happens.</p><button class="btn">Close</button></form>`;D.showModal();return}
+const L=S.logs[k]||{mood:[],sym:[],flow:null,lvl:null},was=S.starts.includes(k);
+D.innerHTML=`<form id="logf"><h1>${k===T()?'How bad is it?':fmt(k,{weekday:'long',day:'numeric',month:'long'})}</h1>
+<div class="row" style="margin-top:8px"><label for="st">Period started this day</label><input type="checkbox" id="st" ${was?'checked':''}></div>
+<fieldset><legend>Flow</legend><div class="chips">${chips('flow','radio',FLOW,(x,i)=>L.flow===i)}</div></fieldset>
+<fieldset><legend>Sulk level</legend><div class="chips">${chips('lvl','radio',LEVELS,(x,i)=>L.lvl===i)}</div></fieldset>
+<fieldset><legend>Mood</legend><div class="chips">${chips('mood','checkbox',MOOD,x=>L.mood.includes(x)).replaceAll('type="checkbox"','type="checkbox" style="width:1px;height:1px"')}</div></fieldset>
+<fieldset><legend>Body</legend><div class="chips">${chips('sym','checkbox',SYM,x=>L.sym.includes(x)).replaceAll('type="checkbox"','type="checkbox" style="width:1px;height:1px"')}</div></fieldset>
+<button class="btn" style="margin-top:24px">Save</button>${S.logs[k]?'<button type="button" class="btn alt" id="clr">Clear this day</button>':''}<button type="button" class="btn alt" id="x">Cancel</button></form>`;
+$('#x').onclick=()=>D.close();if($('#clr'))$('#clr').onclick=()=>{D.close();change('Day cleared',()=>{delete S.logs[k];S.starts=S.starts.filter(s=>s!==k)})};
+$('#logf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),one=n=>f.has(n)?+f.get(n):null,st=$('#st').checked;D.close();change('Saved. The moon noted it.',()=>{const r={flow:one('flow'),lvl:one('lvl'),mood:f.getAll('mood').map(i=>MOOD[i]),sym:f.getAll('sym').map(i=>SYM[i])};
+if(r.flow!==null||r.lvl!==null||r.mood.length||r.sym.length)S.logs[k]=r;else delete S.logs[k];if(st&&!was)start(k);if(!st&&was)S.starts=S.starts.filter(s=>s!==k)})};D.showModal();D.scrollTop=0};
+const setup=()=>{D.innerHTML=`<form id="setf"><h1>Let’s get you a moon</h1><p style="margin-top:8px">This replaces the sample. It stays in this browser.</p>
+<div class="row"><label for="s1">Last period started</label><input type="date" id="s1" max="${T()}" required></div><div class="row"><label for="s2">Usual cycle<small>A guess is fine</small></label><input type="number" id="s2" min="15" max="90" value="28" required></div><div class="row"><label for="s3">Birthday<small>Optional, for your sun sign</small></label><input type="date" id="s3" max="${T()}"></div>
+<button class="btn">Start sulking</button><button type="button" class="btn alt" id="x">Not yet</button></form>`;$('#x').onclick=()=>D.close();
+$('#setf').onsubmit=e=>{e.preventDefault();const a=$('#s1').value,t=+$('#s2').value,b=$('#s3').value;if(!isDay(a))return;D.close();change('Welcome to the blanket.',()=>{S={sample:false,starts:[a],typical:t,len:5,birth:b,discreet:false,logs:{}}});location.hash='today';draw(true)};D.showModal()};
+const wipe=()=>{D.innerHTML=`<form method="dialog"><h1>Erase everything?</h1><p style="margin-top:8px">All logged days and settings go. You get a few seconds to undo.</p><button class="btn" id="yes">Erase</button><button class="btn alt">Keep it</button></form>`;$('#yes').onclick=()=>change('All gone.',()=>{S={sample:false,starts:[],typical:28,len:5,birth:'',discreet:false,logs:{}}});D.showModal()};
+$('#main').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.log)logDay(b.dataset.log);else if(b.dataset.m){const d=new Date(Date.UTC(month[0],month[1]+ +b.dataset.m,1));month=[d.getUTCFullYear(),d.getUTCMonth()];draw()}
+else if(b.id==='moon'){poke++;draw()}else if(b.id==='began'){change('Noted. Blanket deployed.',()=>start(T()));draw(true)}else if(b.id==='wipe')wipe();
+else if(b.id==='copy'){const t=type();navigator.clipboard.writeText(`My Moonsulk type: ${t[0]}. ${t[1]}`).then(()=>b.textContent='Copied',()=>b.textContent='Couldn’t copy here')}};
+$('#main').onchange=e=>{const i=e.target,n=+i.value;if(i.id==='birth')S.birth=isDay(i.value)?i.value:'';if(i.id==='len'&&n>=1&&n<=12)S.len=Math.round(n);if(i.id==='typ'&&n>=15&&n<=90)S.typical=Math.round(n);if(i.id==='disc')S.discreet=i.checked;save();draw()};
+$('#toast button').onclick=()=>{undo?.();$('#toast').hidden=true};$('#mine').onclick=setup;addEventListener('hashchange',()=>draw(true));
+D.onclick=e=>{if(e.target===D)D.close()};
+S=load();{const[y,m]=T().split('-').map(Number);month=[y,m-1]}draw(true);
+}</script></body></html>
